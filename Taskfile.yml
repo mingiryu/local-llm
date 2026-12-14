@@ -1,0 +1,88 @@
+# https://taskfile.dev  (brew install go-task)
+version: "3"
+
+vars:
+  MODEL: '{{.MODEL | default "qwen3.8:27b"}}'
+  URL: http://localhost:3000
+
+env:
+  MODEL: "{{.MODEL}}"
+
+tasks:
+  default:
+    desc: List tasks
+    cmds:
+      - task --list
+    silent: true
+
+  setup:
+    desc: One-time setup, install and configure Ollama, then download everything
+    cmds:
+      - ./scripts/setup.sh
+
+  pull:
+    desc: Download the Docker image and model (retries, resumable)
+    cmds:
+      - ./scripts/pull.sh all
+
+  pull:image:
+    desc: Download only the Open WebUI image
+    cmds:
+      - ./scripts/pull.sh image
+
+  pull:model:
+    desc: Download only the model (override with MODEL=name:tag)
+    cmds:
+      - ./scripts/pull.sh model
+
+  up:
+    desc: Start Ollama and the web app
+    cmds:
+      - brew services start ollama
+      - docker compose up -d
+      - echo "Open WebUI -> {{.URL}}"
+
+  down:
+    desc: Stop the web app (keeps chat history)
+    cmds:
+      - docker compose down
+
+  restart:
+    desc: Restart the web app
+    cmds:
+      - docker compose restart
+
+  open:
+    desc: Open the web app in the browser
+    cmds:
+      - open {{.URL}}
+
+  logs:
+    desc: Follow web app logs
+    cmds:
+      - docker compose logs -f --tail 100
+
+  status:
+    desc: Show Ollama, loaded models and container status
+    cmds:
+      - echo "--- ollama"; curl -fsS localhost:11434/api/version || echo "not running"
+      - echo; echo "--- installed models"; ollama list
+      - echo "--- loaded models"; ollama ps
+      - echo "--- containers"; docker compose ps
+
+  chat:
+    desc: Chat with the model in the terminal
+    interactive: true
+    cmds:
+      - ollama run {{.MODEL}}
+
+  ollama:stop:
+    desc: Stop the Ollama background service (frees RAM)
+    cmds:
+      - brew services stop ollama
+
+  reset:
+    desc: DESTROY web app data (chats, settings). Asks first.
+    prompt: This deletes the open-webui-data volume, including all chat history. Continue?
+    cmds:
+      - docker compose down -v
