@@ -38,6 +38,13 @@ done
 curl -fsS localhost:11434/api/version >/dev/null 2>&1 \
   || { echo "!! ollama did not come up on :11434" >&2; exit 1; }
 
+# Coding agent (runs on the host so it has access to your project toolchains).
+if ! command -v opencode >/dev/null 2>&1; then
+  echo "==> installing opencode"
+  brew install opencode
+fi
+"$ROOT/scripts/link-agent-config.sh"
+
 if [[ "${1:-}" != "--skip-pull" ]]; then
   "$ROOT/scripts/pull.sh" all
 fi

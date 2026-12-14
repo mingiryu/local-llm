@@ -76,6 +76,11 @@ tasks:
     cmds:
       - ollama run {{.MODEL}}
 
+  agent:config:
+    desc: Link the OpenCode config into ~/.config/opencode
+    cmds:
+      - ./scripts/link-agent-config.sh
+
   ollama:stop:
     desc: Stop the Ollama background service (frees RAM)
     cmds:

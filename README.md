@@ -38,6 +38,22 @@ interfaces while auth is off.
 | `task ollama:stop` | Stop the Ollama service to free RAM |
 | `task reset` | Delete web app data, with confirmation |
 
+## Coding agent
+
+[OpenCode](https://opencode.ai) is installed by `task setup` and pointed at the
+local Ollama endpoint through `config/opencode.json` (symlinked to
+`~/.config/opencode/opencode.json`). Run it from any project:
+
+```bash
+cd ~/some-project
+opencode
+```
+
+File edits and shell commands ask for permission first. The `opencode/*-free`
+models listed by `opencode models` are hosted remotely, so pick the `ollama/*`
+model if you want everything to stay on this machine. If you change the model
+name, update it in `config/opencode.json` too.
+
 ## Choosing a model
 
 The default is `qwen3.8:27b`. Override it per command:
